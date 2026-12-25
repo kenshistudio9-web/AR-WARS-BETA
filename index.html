@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <title>LIGHT WARS AR</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" id="homeLink"><span class="logo">LW</span><span><b>LIGHT WARS</b><small>AR COMBAT SYSTEM</small></span></a>
+    <div class="top-actions"><span id="connectionDot" class="dot"></span><span id="connectionLabel">YEREL MOD</span><button id="accountButton" class="tiny-btn">HESAP</button></div>
+  </header>
+
+  <main>
+    <section id="homeScreen" class="screen active">
+      <div class="hero"><p class="eyebrow">NEXT-GEN CAMERA COMBAT</p><h1>SAHAYA<br><em>GİR.</em></h1><p class="sub">Gerçek dünyayı savaş alanına dönüştür.</p></div>
+      <div class="mode-grid">
+        <button class="mode-card duel" data-screen="duelScreen"><span class="symbol">⌖</span><span class="tag">ONLINE · 1V1</span><strong>YÜZ YÜZE</strong><small>Rakibin fotoğrafını kaydet ve düello odasına katıl.</small><span class="launch">MODA GİR ↗</span></button>
+        <button class="mode-card multi" data-screen="multiScreen"><span class="symbol">⌘</span><span class="tag">ONLINE · ODA</span><strong>MULTIPLAYER</strong><small>Oda oluştur veya arkadaşının koduyla katıl.</small><span class="launch">MODA GİR ↗</span></button>
+        <button class="mode-card solo" data-screen="soloScreen"><span class="symbol">✥</span><span class="tag">OFFLINE</span><strong>SOLO</strong><small>Drone hedeflerine karşı dalga dalga savaş.</small><span class="launch">MODA GİR ↗</span></button>
+        <button class="mode-card training" data-screen="trainingScreen"><span class="symbol">◎</span><span class="tag">ATIŞ POLİGONU</span><strong>ANTRENMAN</strong><small>Hedef tahtasına ateş et, isabetini ölç.</small><span class="launch">MODA GİR ↗</span></button>
+      </div>
+      <div class="home-bottom"><span>BUILD 0.1.0 · WEB PROTOTYPE</span><button class="text-btn" data-screen="settingsScreen">AYARLAR ⚙</button></div>
+    </section>
+
+    <section id="duelScreen" class="screen">
+      <button class="back" data-screen="homeScreen">← ANA MENÜ</button>
+      <div class="section-head"><p class="eyebrow">ONLINE MATCHMAKING</p><h2>1V1 <em>DÜELLO</em></h2><p>Rakibin yüz fotoğrafını çek. Fotoğraf bu prototipte yalnızca cihazında önizlenir.</p></div>
+      <div class="panel">
+        <h3>01 / YÜZ FOTOĞRAFI</h3>
+        <video id="faceVideo" autoplay playsinline muted></video>
+        <canvas id="faceCanvas" hidden></canvas>
+        <div class="button-row"><button id="cameraStart" class="btn secondary">KAMERAYI AÇ</button><button id="faceCapture" class="btn primary" disabled>FOTOĞRAF ÇEK</button></div>
+        <div id="facePreview" class="face-preview">Henüz fotoğraf çekilmedi.</div>
+        <p class="hint" id="cameraStatus">Kamera için HTTPS ve izin gerekir. GitHub Pages HTTPS sağlar.</p>
+      </div>
+      <div class="panel">
+        <h3>02 / MAÇA KATIL</h3>
+        <p class="hint">Bu sürüm fotoğraf çekimini ve oda altyapısını hazırlar. Kişiyi biyometrik olarak tanıyıp otomatik hedefleme henüz etkin değildir.</p>
+        <div class="button-row"><button id="quickDuel" class="btn primary">1V1 ODASI OLUŞTUR</button><button id="stopCamera" class="btn secondary">KAMERAYI KAPAT</button></div>
+        <p id="duelStatus" class="hint"></p>
+      </div>
+    </section>
+
+    <section id="multiScreen" class="screen">
+      <button class="back" data-screen="homeScreen">← ANA MENÜ</button>
+      <div class="section-head"><p class="eyebrow">ONLINE BATTLE</p><h2>ÇOKLU <em>OYUNCU</em></h2><p>Bir oda aç veya oda koduyla katıl.</p></div>
+      <div class="panel"><h3>ODA OLUŞTUR</h3><input id="roomTitle" maxlength="30" placeholder="Oda adı (ör. Akşam savaşı)"><button id="createRoom" class="btn primary full">ODA OLUŞTUR</button><div id="createdRoom" class="room-code"></div></div>
+      <div class="panel"><h3>ODAYA KATIL</h3><input id="joinCode" maxlength="8" placeholder="ODA KODU"><button id="joinRoom" class="btn secondary full">KATIL</button></div>
+      <div class="panel"><h3>ODA DURUMU</h3><p id="roomStatus" class="hint">Henüz bir odaya bağlanmadın.</p><div id="roomPlayers" class="players"></div><button id="leaveRoom" class="btn ghost full">ODADAN AYRIL</button></div>
+    </section>
+
+    <section id="soloScreen" class="screen">
+      <button class="back" data-screen="homeScreen">← ANA MENÜ</button>
+      <div class="section-head"><p class="eyebrow">SURVIVAL PROTOCOL</p><h2>DRONE <em>ARENASI</em></h2><p>Ekrandaki drone hedeflerine dokunarak ateş et. Bu prototip kamera görüntüsüne sabitlenmiş gerçek AR nesneleri kullanmaz.</p></div>
+      <div class="arena" id="droneArena"><div class="hud"><span>DALGA <b id="waveValue">01</b></span><span>SKOR <b id="soloScore">000</b></span><span>CAN <b id="soloHealth">100</b></span></div><button class="drone-target" id="droneTarget" aria-label="Drone hedefi">✥<small>HOSTILE</small></button><div class="arena-cross">+</div><div class="arena-bottom"><span id="ammoValue">AMMO 30 / 30</span><button id="reloadSolo" class="btn secondary">ŞARJÖR</button></div></div>
+      <button id="restartSolo" class="btn ghost full">YENİDEN BAŞLAT</button>
+    </section>
+
+    <section id="trainingScreen" class="screen">
+      <button class="back" data-screen="homeScreen">← ANA MENÜ</button>
+      <div class="section-head"><p class="eyebrow">AIM TRAINING</p><h2>ATIŞ <em>POLİGONU</em></h2><p>Hedef tahtasına dokunarak veya nişangâhı hedefin üzerine getirerek atış pratiği yap.</p></div>
+      <div class="training-range" id="trainingRange"><div class="range-hud"><span>ATIŞ <b id="shots">0</b></span><span>İSABET <b id="hits">0</b></span><span>ORAN <b id="accuracy">0%</b></span></div><button id="targetBoard" class="target-board" aria-label="Hedef tahtası"><span></span><span></span><span></span><b>×</b></button><div class="range-cross">+</div><div class="range-bottom"><span>HEDEFİ VUR</span><button id="fireTraining" class="btn primary">ATEŞ ET</button></div></div>
+      <button id="resetTraining" class="btn ghost full">İSTATİSTİKLERİ SIFIRLA</button>
+    </section>
+
+    <section id="settingsScreen" class="screen">
+      <button class="back" data-screen="homeScreen">← ANA MENÜ</button>
+      <div class="section-head"><p class="eyebrow">SYSTEM CONFIGURATION</p><h2>AYARLAR</h2></div>
+      <div class="panel"><h3>GÖRÜNTÜ</h3><label class="setting">Efektler <input type="checkbox" id="effectsToggle" checked></label><label class="setting">Titreşim <input type="checkbox" id="vibrationToggle" checked></label><label class="setting">Nişangâh boyutu <input type="range" id="crosshairSize" min="20" max="60" value="36"></label></div>
+      <div class="panel"><h3>SUPABASE BAĞLANTISI</h3><p class="hint">Aşağıdaki alanları config.js dosyasında doldur. Gizli service-role anahtarını asla tarayıcıya koyma.</p><p id="configStatus" class="hint">Yapılandırma bekleniyor.</p></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <dialog id="accountDialog"><form method="dialog" class="dialog-card"><button class="close" value="cancel">×</button><p class="eyebrow">PLAYER ACCOUNT</p><h2>OYUNCU <em>HESABI</em></h2><input id="authEmail" type="email" placeholder="E-posta"><input id="authPassword" type="password" placeholder="Şifre (en az 6 karakter)"><input id="authUsername" maxlength="20" placeholder="Kullanıcı adı (kayıt için)"><div class="button-row"><button type="button" id="signIn" class="btn secondary">GİRİŞ</button><button type="button" id="signUp" class="btn primary">KAYIT OL</button></div><p id="authStatus" class="hint"></p><button class="btn ghost full" value="cancel">KAPAT</button></form></dialog>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</div>
+</body>
+</html>
